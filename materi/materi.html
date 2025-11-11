@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Materi SIG Internet</title>
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: #f5f5f5;
+      color: #222;
+    }
+
+    header {
+      padding: 1rem 1.5rem;
+      background: #ff0000;
+      color: #fff;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      margin-bottom: 0.25rem;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    main {
+      padding: 1rem 1.5rem 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    section {
+      background: #fff;
+      border-radius: 8px;
+      padding: 1rem 1.25rem 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    section h2 {
+      margin-bottom: 0.5rem;
+      font-size: 1.2rem;
+    }
+
+    section h3 {
+      margin-top: 0.6rem;
+      margin-bottom: 0.2rem;
+      font-size: 1rem;
+    }
+
+    section p {
+      margin-bottom: 0.4rem;
+      font-size: 0.9rem;
+    }
+
+    ul {
+      margin-left: 1.1rem;
+      font-size: 0.9rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .note {
+      font-size: 0.8rem;
+      color: #555;
+    }
+
+    button, select {
+      padding: 0.35rem 0.7rem;
+      font-size: 0.85rem;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      background: #fff;
+      cursor: pointer;
+      margin-top: 0.3rem;
+      margin-right: 0.2rem;
+    }
+
+    button:hover {
+      background: #e3f2fd;
+    }
+
+    pre {
+      background: #0b1020;
+      color: #e3f2fd;
+      padding: 0.7rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      overflow-x: auto;
+      margin-top: 0.5rem;
+      min-height: 100px;
+      white-space: pre-wrap;
+    }
+
+    .map-container {
+      margin-top: 0.5rem;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #ddd;
+    }
+
+    #map-basic, #map-osrm {
+      height: 320px;
+      width: 100%;
+    }
+
+    #osrm-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      align-items: center;
+      margin: 0.5rem 0;
+      font-size: 0.85rem;
+    }
+
+    #osrm-info {
+      margin-top: 0.4rem;
+      padding: 0.5rem;
+      border-radius: 4px;
+      border: 1px solid #ddd;
+      font-size: 0.85rem;
+      min-height: 60px;
+      background: #fafafa;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.1rem 0.4rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      background: #e3f2fd;
+      color: #0d47a1;
+      margin-left: 0.3rem;
+    }
+
+    .sub-buttons {
+      margin-bottom: 0.4rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="js-section">
+      <h2>Bagian 1 – Dasar JavaScript (yang dipakai di WebGIS OSRM)</h2>
+      <ul>
+        <li>Variabel & tipe data</li>
+        <li>Operator & percabangan (if/else)</li>
+        <li>Array & object</li>
+        <li>Perulangan (for, for...of)</li>
+        <li>Fungsi & arrow function</li>
+        <li>Array method (<code>map</code>, <code>filter</code>)</li>
+        <li>DOM & event singkat</li>
+      </ul>
+      <p class="note">
+        Buka juga <b>DevTools → Console</b> untuk lihat output lebih lengkap.
+      </p>
+
+      <div class="sub-buttons">
+        <button id="run-all-js">Jalankan Semua Demo</button>
+        <button id="run-variables">Variabel & Tipe Data</button>
+        <button id="run-array-object">Array & Object</button>
+        <button id="run-loop-func">Loop & Fungsi</button>
+        <button id="run-dom-demo">DOM & Event</button>
+      </div>
+
+      <pre id="js-output">// Output  basic JavaScript akan muncul di sini...</pre>
+    </section>
+
+    <section id="map-basic-section">
+      <h2>Bagian 2 – Peta Dasar dengan Leaflet</h2>
+      <p>
+        Di bagian ini hanya menampilkan peta dasar menggunakan Leaflet
+        (OpenStreetMap sebagai basemap). Tidak ada OSRM dulu, supaya fokus
+        ke konsep menampilkan peta di browser.
+      </p>
+      <p class="note">
+        Peta ini hanya basemap. Silakan zoom/pan untuk eksplorasi area Jakarta.
+      </p>
+      <div class="map-container">
+        <div id="map-basic"></div>
+      </div>
+    </section>
+
+    <section id="map-osrm-section">
+      <h2>Bagian 3 – Routing OSRM di atas WebGIS</h2>
+      <p>
+        Di sini peta dihubungkan dengan engine routing OSRM.  
+        Alur konsep:
+      </p>
+      <ul>
+        <li>Mahasiswa klik peta → JavaScript menangkap koordinat</li>
+        <li>Koordinat disusun jadi URL request ke OSRM</li>
+        <li>OSRM mengembalikan rute (format GeoJSON)</li>
+        <li>JavaScript menggambar rute di Leaflet</li>
+      </ul>
+      <p class="note">
+        Cara pakai:
+        <br/>1) Klik peta untuk memilih <b>START</b>
+        <br/>2) Klik lagi untuk memilih <b>END</b>
+        <br/>3) Ubah profile (mobil/sepeda/jalan kaki) untuk lihat perbedaan
+      </p>
+
+      <div id="osrm-controls">
+        <span><b>Profile:</b></span>
+        <select id="osrm-profile">
+          <option value="driving">Driving (car)</option>
+          <option value="cycling">Cycling (bike)</option>
+          <option value="walking">Walking (foot)</option>
+        </select>
+
+        <button id="osrm-clear">Clear</button>
+        <span class="badge">Klik peta: START → END</span>
+      </div>
+
+      <div class="map-container">
+        <div id="map-osrm"></div>
+      </div>
+
+      <div id="osrm-info"></div>
+    </section>
+  </main>
+
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+
+    //basic javascripts
+
+    const jsOutputEl = document.getElementById("js-output");
+    const btnAll = document.getElementById("run-all-js");
+    const btnVar = document.getElementById("run-variables");
+    const btnArrObj = document.getElementById("run-array-object");
+    const btnLoopFunc = document.getElementById("run-loop-func");
+    const btnDom = document.getElementById("run-dom-demo");
+
+    function clearJsOutput() {
+      jsOutputEl.textContent = "";
+    }
+
+    function writeLine(label, value) {
+      const isObject = typeof value === "object";
+      const text = label + " " + (isObject ? JSON.stringify(value) : value);
+      jsOutputEl.textContent += text + "\n";
+      console.log(text);
+    }
+
+    // Variabel & tipe data 
+    function demoVariables() {
+      writeLine("=== Variabel & Tipe Data ===", "");
+
+      const mataKuliah = "SIG Berbasis Internet"; // tidak diubah
+      let jumlahMahasiswa = 40;                   // bisa diubah
+      let angka = 10;                             // number
+      let teks = "Halo Geomatika!";              // string
+      let benar = true;                           // boolean
+      let kosong = null;                          // null
+      let belumDiisi;                             // undefined
+
+      writeLine("const mataKuliah:", mataKuliah);
+      writeLine("let jumlahMahasiswa:", jumlahMahasiswa);
+      writeLine("angka (number):", angka);
+      writeLine("teks (string):", teks);
+      writeLine("benar (boolean):", benar);
+      writeLine("kosong (null):", kosong);
+      writeLine("belumDiisi (undefined):", belumDiisi);
+
+      // Operator & perbandingan
+      writeLine("--- Operator & Perbandingan ---", "");
+      writeLine("10 + 3:", 10 + 3);
+      writeLine("10 - 3:", 10 - 3);
+      writeLine("10 * 3:", 10 * 3);
+      writeLine("10 / 3:", (10 / 3).toFixed(2));
+      writeLine("10 % 3 (sisa bagi):", 10 % 3);
+
+      writeLine("10 == '10':", 10 == "10");   // true
+      writeLine("10 === '10':", 10 === "10"); // false (cek tipe juga)
+      writeLine("10 > 5 && 2 > 3:", 10 > 5 && 2 > 3);
+      writeLine("10 > 5 || 2 > 3:", 10 > 5 || 2 > 3);
+    }
+
+    // Array & Object
+    function demoArrayObject() {
+      writeLine("\n=== Array & Object ===", "");
+
+      // Array
+      let nilai = [80, 85, 90];
+      writeLine("Array nilai awal:", nilai);
+
+      // Tambah data ke array (push)
+      nilai.push(95);
+      writeLine("Setelah push(95):", nilai);
+
+      writeLine("Panjang array:", nilai.length);
+      writeLine("Elemen pertama (index 0):", nilai[0]);
+
+      // Object
+      let mahasiswa = {
+        nama: "Budi",
+        nim: "21001",
+        angkatan: 2021,
+        ipk: 3.5
+      };
+      writeLine("Object mahasiswa:", mahasiswa);
+      writeLine("Akses nama (dot):", mahasiswa.nama);
+      writeLine("Akses nim (bracket):", mahasiswa["nim"]);
+
+      // Array of object
+      let daftarMahasiswa = [
+        { nama: "Budi", nim: "21001" },
+        { nama: "Sari", nim: "21002" }
+      ];
+      writeLine("Array of object:", daftarMahasiswa);
+    }
+
+    // Loop & Fungsi
+    function demoLoopFunction() {
+      writeLine("\n=== Loop & Fungsi ===", "");
+
+      let nilai = [80, 85, 90, 95];
+
+      // Loop for
+      let totalFor = 0;
+      for (let i = 0; i < nilai.length; i++) {
+        totalFor += nilai[i];
+      }
+      writeLine("Total dengan for biasa:", totalFor);
+
+      // Loop for...of
+      let totalForOf = 0;
+      for (let n of nilai) {
+        totalForOf += n;
+      }
+      writeLine("Total dengan for...of:", totalForOf);
+
+      // forEach
+      let totalForEach = 0;
+      nilai.forEach((n) => {
+        totalForEach += n;
+      });
+      writeLine("Total dengan forEach:", totalForEach);
+
+      // Fungsi biasa
+      function rataRata(arr) {
+        let total = 0;
+        for (let n of arr) total += n;
+        return total / arr.length;
+      }
+
+      const rata = rataRata(nilai);
+      writeLine("Rata-rata nilai:", rata);
+
+      // If / else
+      let grade;
+      if (rata >= 90) grade = "A";
+      else if (rata >= 80) grade = "B";
+      else grade = "C atau di bawah";
+
+      writeLine("Grade dari rata-rata:", grade);
+
+      // Arrow function
+      const kali = (a, b) => a * b;
+      writeLine("Arrow function kali(3, 4):", kali(3, 4));
+
+      // Array method: map & filter
+      writeLine("--- Array.map & Array.filter ---", "");
+      const nilaiKali2 = nilai.map((n) => n * 2);
+      writeLine("map (x2):", nilaiKali2);
+
+      const nilaiBagus = nilai.filter((n) => n >= 85);
+      writeLine("filter (n >= 85):", nilaiBagus);
+    }
+
+    // DOM & Event
+    function demoDOM() {
+      writeLine("\n=== DOM & Event Sederhana ===", "");
+
+      // Kita cuma update isi jsOutputEl sebagai contoh
+      writeLine("DOM:", "Elemen js-output diubah lewat JavaScript.");
+      // (contoh DOM yang lebih nyata akan terlihat di bagian peta & OSRM)
+    }
+
+    btnVar.addEventListener("click", () => {
+      clearJsOutput();
+      demoVariables();
+    });
+
+    btnArrObj.addEventListener("click", () => {
+      clearJsOutput();
+      demoArrayObject();
+    });
+
+    btnLoopFunc.addEventListener("click", () => {
+      clearJsOutput();
+      demoLoopFunction();
+    });
+
+    btnDom.addEventListener("click", () => {
+      clearJsOutput();
+      demoDOM();
+    });
+
+    btnAll.addEventListener("click", () => {
+      clearJsOutput();
+      demoVariables();
+      demoArrayObject();
+      demoLoopFunction();
+      demoDOM();
+    });
+
+    // leaflet
+
+    const mapBasic = L.map("map-basic").setView([-6.2, 106.8], 12); // Jakarta
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(mapBasic);
+
+    // OSRM
+
+    const mapOsrm = L.map("map-osrm").setView([-6.2, 106.8], 12);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(mapOsrm);
+
+    const osrmBaseUrl = "https://router.project-osrm.org";
+
+    let startMarker = null;
+    let endMarker = null;
+    let routeLayer = null;
+
+    const profileEl = document.getElementById("osrm-profile");
+    const clearBtn = document.getElementById("osrm-clear");
+    const infoEl = document.getElementById("osrm-info");
+
+    function formatDistance(m) {
+      if (m > 1000) return (m / 1000).toFixed(2) + " km";
+      return m.toFixed(0) + " m";
+    }
+
+    function formatDuration(s) {
+      const min = Math.round(s / 60);
+      if (min < 60) return min + " min";
+      const h = Math.floor(min / 60);
+      const m = min % 60;
+      return h + " h " + m + " min";
+    }
+
+    function clearRoute() {
+      if (startMarker) {
+        mapOsrm.removeLayer(startMarker);
+        startMarker = null;
+      }
+      if (endMarker) {
+        mapOsrm.removeLayer(endMarker);
+        endMarker = null;
+      }
+      if (routeLayer) {
+        mapOsrm.removeLayer(routeLayer);
+        routeLayer = null;
+      }
+      infoEl.innerHTML = "";
+    }
+
+    clearBtn.addEventListener("click", clearRoute);
+
+    mapOsrm.on("click", (e) => {
+      const latlng = e.latlng;
+
+      if (!startMarker) {
+        startMarker = L.marker(latlng).addTo(mapOsrm).bindPopup("START").openPopup();
+        infoEl.innerHTML = "Titik START dipilih. Klik lagi untuk END.";
+      } else if (!endMarker) {
+        endMarker = L.marker(latlng).addTo(mapOsrm).bindPopup("END").openPopup();
+        infoEl.innerHTML = "Titik END dipilih. Menghitung rute...";
+        hitungRuteOsrm();
+      } else {
+        clearRoute();
+        startMarker = L.marker(latlng).addTo(mapOsrm).bindPopup("START").openPopup();
+        infoEl.innerHTML = "START baru dipilih. Klik lagi untuk END.";
+      }
+    });
+
+    async function hitungRuteOsrm() {
+      if (!startMarker || !endMarker) return;
+
+      const profile = profileEl.value;
+      const start = startMarker.getLatLng();
+      const end = endMarker.getLatLng();
+
+      const coords = `${start.lng},${start.lat};${end.lng},${end.lat}`;
+      const url = `${osrmBaseUrl}/route/v1/${profile}/${coords}?overview=full&geometries=geojson`;
+
+      infoEl.innerHTML = "Memanggil OSRM...";
+      console.log("OSRM request:", url);
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.code !== "Ok") {
+          infoEl.innerHTML = "Error dari OSRM: " + (data.message || data.code);
+          return;
+        }
+
+        const route = data.routes[0];
+        const coordsRoute = route.geometry.coordinates.map((c) => [c[1], c[0]]);
+
+        if (routeLayer) mapOsrm.removeLayer(routeLayer);
+
+        routeLayer = L.polyline(coordsRoute, {
+          color: "#1976d2",
+          weight: 5
+        }).addTo(mapOsrm);
+
+        mapOsrm.fitBounds(routeLayer.getBounds(), { padding: [30, 30] });
+
+        infoEl.innerHTML =
+          "<b>Profile:</b> " + profile +
+          "<br/><b>Distance:</b> " + formatDistance(route.distance) +
+          "<br/><b>Duration:</b> " + formatDuration(route.duration);
+      } catch (err) {
+        console.error(err);
+        infoEl.innerHTML = "Gagal memanggil OSRM. Coba cek koneksi internet.";
+      }
+    }
+  </script>
+</body>
+</html>
